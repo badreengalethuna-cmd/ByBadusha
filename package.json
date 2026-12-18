@@ -1,0 +1,6 @@
+{
+  "name": "bybadusha-portfolio",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "dependencies": { "@supabase/supabase-js": "2.120.1" }
+}
