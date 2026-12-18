@@ -8,15 +8,27 @@ const BUCKET = 'photos';
 const err = (code, message) => Object.assign(Error(message), { status: code });
 
 let client;
+const clean = v => String(v || '').trim().replace(/^["'`]+|["'`]+$/g, '').trim();
 function db() {
-  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (client) return client;
+  let url = clean(process.env.SUPABASE_URL);
+  const key = clean(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !key) throw err(503, 'Supabase is not connected yet. In Vercel open Settings > Environment Variables, add SUPABASE_URL and SUPABASE_SECRET_KEY, then redeploy.');
-  return client ||= createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const BAD_URL = 'SUPABASE_URL is wrong. In Vercel it must be the Project URL and look like https://abcdxyz.supabase.co (find it in Supabase under Project Settings > Data API).';
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(url) && !/^https?:\/\//i.test(url)) throw err(503, BAD_URL + ' You pasted a different kind of link.');
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { url = new URL(url); } catch (e) { throw err(503, BAD_URL); }
+  if (/(^|\.)supabase\.com$/i.test(url.hostname)) throw err(503, BAD_URL + ' You pasted the dashboard link, not the Project URL.');
+  if (!url.hostname.includes('.') && url.hostname !== 'localhost') throw err(503, BAD_URL);
+  if (/^sb_publishable_/.test(key) || /^eyJ/.test(key) && /anon/.test(Buffer.from(key.split('.')[1] || '', 'base64').toString())) throw err(503, 'SUPABASE_SECRET_KEY holds the public key. Use the secret key that starts with sb_secret_ (Supabase > Project Settings > API Keys > Secret keys).');
+  return client = createClient(url.origin, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 const SETUP_HELP = 'Supabase is connected but not set up. Open Supabase > SQL Editor, run the setup.sql file, then try again.';
+const NO_REACH = 'Cannot reach Supabase. Check that SUPABASE_URL is exactly your Project URL, and that the project is not paused (open it in the Supabase dashboard).';
+const dbProblem = e => /fetch failed|ENOTFOUND|ECONNREFUSED|timeout/i.test(String(e && (e.message || e.details))) ? NO_REACH : SETUP_HELP;
 async function readKv(key) {
   const { data, error } = await db().from('kv').select('value').eq('key', key).maybeSingle();
-  if (error) { console.error(error); throw err(503, SETUP_HELP); }
+  if (error) { console.error(error); throw err(503, dbProblem(error)); }
   return data ? data.value : null;
 }
 async function writeKv(key, value) {
@@ -153,7 +165,7 @@ async function handle(req, res) {
   }
   if (route === 'messages' && m === 'GET') {
     const { data, error } = await db().from('messages').select('*').order('created_at', { ascending: false }).limit(500);
-    if (error) { console.error(error); throw err(503, SETUP_HELP); }
+    if (error) { console.error(error); throw err(503, dbProblem(error)); }
     return json(res, 200, data.map(r => ({ id: r.id, date: r.created_at, name: r.name, contact: r.contact, message: r.message })));
   }
   if (route === 'messages' && m === 'DELETE') {
