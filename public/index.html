@@ -15,12 +15,13 @@
 }
 *{box-sizing:border-box}
 html{scrollbar-color:var(--orange) var(--ink)}
+html{overflow-x:hidden}
 body{background:var(--ink);color:var(--paper);font:500 17px/1.6 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.wrap{overflow-x:clip;position:relative;z-index:2;max-width:1200px;margin:auto;padding-block:28px 130px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.wrap{position:relative;z-index:2;max-width:min(1360px,100%);margin:auto;padding-block:28px 130px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .logo{font-weight:900;font-size:22px;letter-spacing:-.03em;text-decoration:none}
 .logo i{font:400 22px var(--script);color:var(--orange);margin-right:1px}
@@ -56,7 +57,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ring text{fill:var(--paper);font:800 13.5px var(--display);letter-spacing:.34em}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes breathe{50%{transform:scale(1.05)}}
-.me{position:absolute;left:50%;bottom:0;height:98%;transform:translateX(calc(-50% + var(--px)*14px));filter:drop-shadow(-10px 0 22px rgba(31,169,196,.55)) drop-shadow(0 20px 30px rgba(0,0,0,.5));-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent);transition:transform .3s ease-out;z-index:2}
+.me{position:absolute;left:50%;bottom:0;height:98%;transform:translateX(calc(-50% + var(--px)*14px));filter:drop-shadow(-10px 0 22px rgba(31,169,196,.55)) drop-shadow(0 20px 30px rgba(0,0,0,.5));transition:transform .3s ease-out;z-index:2}
+.me img{display:block;height:100%;width:auto;max-width:none;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
 .tool{position:absolute;z-index:3;width:clamp(50px,6vw,70px);aspect-ratio:1;border-radius:22%;display:grid;place-items:center;font-weight:800;font-size:clamp(20px,2.4vw,28px);border:2.5px solid currentColor;box-shadow:0 0 28px -2px currentColor,inset 0 0 16px -6px currentColor;animation:float 5s ease-in-out infinite;translate:calc(var(--px)*var(--d)*1px) calc(var(--py)*var(--d)*1px);transition:translate .3s ease-out}
 @keyframes float{50%{transform:translateY(-18px) rotate(var(--r))}}
 .ps{color:#31a8ff;background:#001e36}.ai{color:#ff9a00;background:#330000}.ae{color:#b3b3ff;background:#00005b}.id{color:#ff3366;background:#49021f}.fg{color:#a259ff;background:#1e1230}
@@ -66,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .marq.alt div{animation-direction:reverse}
 .marq span{padding:0 18px}
 @keyframes run{to{transform:translateX(-50%)}}
-.clip{overflow:hidden;margin:0 -12px;padding:0 12px 30px}
+.clip{overflow:hidden;width:100vw;margin-left:calc(50% - 50vw);padding:0 0 30px}
 .sub{font:800 clamp(28px,4vw,46px)/1.05 var(--display);letter-spacing:-.03em;margin:64px 0 26px}
 .sub em{font:400 1.2em var(--script);color:var(--teal);letter-spacing:0}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
@@ -252,7 +254,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cur.view span{opacity:1}
 .page.on:not(#p-home) .lock .b span[style*="--i"]{animation:drop .9s var(--ease) both,bob 2.8s ease-in-out infinite;animation-delay:calc(var(--i)*50ms),calc(1.6s + var(--i)*140ms)}
 @keyframes bob{15%{translate:0 -.13em;color:var(--teal)}35%{translate:0 0}}
-.strip{margin:56px -16px 0;overflow:hidden;padding:26px 0}
+.strip{margin:56px 0 0 calc(50% - 50vw);width:100vw;overflow:hidden;padding:26px 0}
 .strip div{display:flex;gap:16px;width:max-content;animation:run 40s linear infinite}
 .strip.rev div{animation-direction:reverse}
 .strip.rev{margin-top:-20px}
@@ -283,7 +285,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="stage" id="stage">
       <div class="sun"></div>
       <svg class="ring" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="c" d="M200,200 m-188,0 a188,188 0 1,1 376,0 a188,188 0 1,1 -376,0"/></defs><text><textPath href="#c" textLength="1175">BEING CREATIVE ✦ LOGOS ✦ BRANDING ✦ POSTERS ✦ CREATIVE DESIGN ✦</textPath></text></svg>
-      <img class="me" data-i="hero" alt="Designer portrait">
+      <div class="me"><img data-i="hero" alt="Designer portrait"></div>
       <div class="tool ps" style="left:2%;top:14%;--r:-12deg;--d:-26">Ps</div>
       <div class="tool ai" style="right:2%;top:17%;--r:12deg;--d:30;animation-delay:-1s">Ai</div>
       <div class="tool fg" style="left:0;top:58%;--r:10deg;--d:22;animation-delay:-2s">Fg</div>
