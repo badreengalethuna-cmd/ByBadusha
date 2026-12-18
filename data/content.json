@@ -1,0 +1,268 @@
+{
+  "text": {
+    "brandScript": "by",
+    "brandName": "Badusha",
+    "tagline": "Graphic designer, turning ideas into visuals",
+    "homeScript": "graphic",
+    "homeWord": "designer",
+    "lead": "I'm Badusha. I turn ideas into visuals: logos, branding, posters and creative design.",
+    "marquee1": "Logos ✦ Branding ✦ Posters ✦ Book promos ✦ Social media ✦ Event design",
+    "marquee2": "Being creative ✦ Turning ideas into visuals ✦ Being creative ✦ Turning ideas into visuals",
+    "workScript": "selected",
+    "workWord": "work",
+    "aboutScript": "hello, it's",
+    "aboutWord": "Badusha",
+    "about1": "I'm a graphic designer who likes big type, strong colour and one idea you understand in a second.",
+    "about2": "A syringe running through the words Anti Drug Day. Two empty chairs waiting for a podcast. A quiz poster shaped like a postage stamp.",
+    "about3": "I work in English and Malayalam, on event posters, library campaigns, book series, logos and social media design.",
+    "skillsScript": "my creative",
+    "skillsWord": "toolbox",
+    "contactScript": "got an idea?",
+    "contactWord": "let's talk"
+  },
+  "images": {
+    "hero": "/uploads/cut.webp",
+    "avatar": "/uploads/avatar.webp"
+  },
+  "works": [
+    {
+      "img": "/uploads/podcast.webp",
+      "title": "Library podcast",
+      "category": "Posters",
+      "note": "6k views",
+      "featured": true,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/bio.webp",
+      "title": "Creative bio",
+      "category": "Social",
+      "note": "4k views",
+      "featured": true,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/team.webp",
+      "title": "Creative committee",
+      "category": "Posters",
+      "note": "3.5k views",
+      "featured": true,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/drug.webp",
+      "title": "Anti Drug Day",
+      "category": "Posters",
+      "note": "2.7k views",
+      "featured": true,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/quiz2.webp",
+      "title": "Malayalam quiz poster",
+      "category": "Posters",
+      "note": "2.3k views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/kalam.webp",
+      "title": "KALAM Podcast logo",
+      "category": "Logos",
+      "note": "1.5k views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/designers.webp",
+      "title": "Meet the Designers Community",
+      "category": "Social",
+      "note": "728 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/topia.webp",
+      "title": "Book Topia",
+      "category": "Books",
+      "note": "204 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/env.webp",
+      "title": "World Environment Day",
+      "category": "Posters",
+      "note": "167 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/reading.webp",
+      "title": "National Reading Day",
+      "category": "Posters",
+      "note": "64 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/bookfight.webp",
+      "title": "Book Fight",
+      "category": "Books",
+      "note": "53 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/zombies.webp",
+      "title": "Real Zombies of the World",
+      "category": "Posters",
+      "note": "42 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/ulama.webp",
+      "title": "Shamsul Ulama book poster",
+      "category": "Books",
+      "note": "39 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/drug2.webp",
+      "title": "Anti Drug Day 2026",
+      "category": "Posters",
+      "note": "26 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/weekly.webp",
+      "title": "Weekly Drops",
+      "category": "Books",
+      "note": "17 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/profile.webp",
+      "title": "Creative profile design",
+      "category": "Social",
+      "note": "13 views",
+      "featured": false,
+      "hidden": false
+    },
+    {
+      "img": "/uploads/quiz1.webp",
+      "title": "Quiz poster, rules",
+      "category": "Posters",
+      "note": "8 views",
+      "featured": false,
+      "hidden": false
+    }
+  ],
+  "stats": [
+    {
+      "value": "21.6k",
+      "label": "monthly views on Pinterest"
+    },
+    {
+      "value": "6k",
+      "label": "views on the Podcast poster"
+    },
+    {
+      "value": "213",
+      "label": "best engagement on one pin"
+    },
+    {
+      "value": "17",
+      "label": "published designs"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Listen",
+      "text": "What is it for, and who has to stop scrolling?"
+    },
+    {
+      "title": "Imagine",
+      "text": "Find the one visual that says it."
+    },
+    {
+      "title": "Design",
+      "text": "Type, colour, light and texture."
+    },
+    {
+      "title": "Deliver",
+      "text": "Ready for print, stories and feeds."
+    }
+  ],
+  "tools": [
+    {
+      "short": "Ps",
+      "color": "ps",
+      "name": "Photoshop",
+      "desc": "Posters, manipulation, lighting",
+      "word": "create"
+    },
+    {
+      "short": "Ai",
+      "color": "ai",
+      "name": "Illustrator",
+      "desc": "Logos and vector artwork",
+      "word": "draw"
+    },
+    {
+      "short": "Fg",
+      "color": "fg",
+      "name": "Figma",
+      "desc": "Social layouts and screens",
+      "word": "shape"
+    },
+    {
+      "short": "Ae",
+      "color": "ae",
+      "name": "After Effects",
+      "desc": "Motion and animated posts",
+      "word": "move"
+    },
+    {
+      "short": "Id",
+      "color": "id",
+      "name": "InDesign",
+      "desc": "Print and editorial layout",
+      "word": "arrange"
+    }
+  ],
+  "services": [
+    {
+      "title": "Logos",
+      "img": "/uploads/kalam.webp"
+    },
+    {
+      "title": "Branding",
+      "img": "/uploads/bookfight.webp"
+    },
+    {
+      "title": "Posters",
+      "img": "/uploads/podcast.webp"
+    },
+    {
+      "title": "Creative design",
+      "img": "/uploads/bio.webp"
+    }
+  ],
+  "contacts": [
+    {
+      "label": "Instagram",
+      "value": "@badusha.c56",
+      "url": "https://instagram.com/badusha.c56"
+    },
+    {
+      "label": "Pinterest",
+      "value": "@Badusha56",
+      "url": "https://www.pinterest.com/Badusha56/"
+    }
+  ]
+}

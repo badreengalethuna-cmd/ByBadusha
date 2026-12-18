@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>byBadusha admin</title>
+<style>
+:root{color-scheme:dark;--ink:#0c0a09;--panel:#171210;--paper:#f7f1e8;--muted:#a99d92;--orange:#f7802a;--teal:#1fa9c4;--line:rgba(247,241,232,.14)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ink);color:var(--paper);font:500 16px/1.5 system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{width:100%;background:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--orange)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--orange)}
+textarea{resize:vertical;min-height:84px}
+button,.btn{cursor:pointer;border:1.5px solid var(--line);background:transparent;border-radius:99px;padding:9px 17px;font-weight:700;text-decoration:none;color:inherit;display:inline-block}
+button:hover,.btn:hover{border-color:var(--orange)}
+button.main{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+button.danger:hover{border-color:#ff5a5a;color:#ff5a5a}
+button:disabled{opacity:.4;cursor:default}
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:28px;display:grid;gap:14px}
+.box h1{margin:0;font-size:26px}.box p{margin:0;color:var(--muted)}
+header{position:sticky;top:0;z-index:5;background:rgba(12,10,9,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1100px;margin:auto}
+.bar b{font-size:19px;margin-right:auto}.bar b i{color:var(--orange);font-style:normal}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1100px;margin:12px auto 0}
+nav button{white-space:nowrap;border-color:transparent}
+nav button.on{background:var(--paper);color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:22px 16px 90px}
+.hint{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;gap:11px;align-content:start;min-width:0}
+.item img{width:100%;height:230px;object-fit:contain;background:var(--ink);border-radius:14px}
+label.f{display:grid;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+label.f>*{color:var(--paper)}
+label.c{display:flex;gap:9px;align-items:center;font-size:14px}
+.acts{display:flex;gap:7px;flex-wrap:wrap}
+.acts button{padding:7px 12px;font-size:13px}
+.top{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.narrow{max-width:620px;display:grid;gap:14px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:11px 20px;border-radius:99px;font-weight:700;width:max-content;max-width:calc(100% - 30px);z-index:9}
+</style>
+
+<div class="gate" id="gate" hidden>
+  <form class="box" id="login">
+    <h1 id="gtitle">Admin login</h1>
+    <p id="gtext">Enter your password to edit your portfolio.</p>
+    <input id="pw" type="password" placeholder="Password" required>
+    <button class="main" id="gbtn">Log in</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="bar">
+      <b><i>by</i>Badusha admin</b>
+      <a class="btn" href="/" target="_blank">View site</a>
+      <button id="out">Log out</button>
+      <button class="main" id="save" disabled>Saved</button>
+    </div>
+    <nav id="tabs"></nav>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+let C, dirty = false, tab = 'Photos';
+const $ = s => document.querySelector(s);
+function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in props) { if (k in e) e[k] = props[k]; else e.setAttribute(k, props[k]); }
+  e.append(...kids.filter(k => k != null));
+  return e;
+}
+let tt;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 3500); }
+async function api(path, opts = {}) {
+  if (opts.json !== undefined) { opts.body = JSON.stringify(opts.json); opts.headers = { 'Content-Type': 'application/json' }; }
+  let r;
+  try { r = await fetch('/api?route=' + path, opts); } catch (e) { throw Error('Cannot reach the server. Is it still running?'); }
+  let d;
+  try { d = await r.json(); } catch (e) { throw Error('The backend did not answer (' + r.status + '). Check that the api folder was uploaded to GitHub.'); }
+  if (!r.ok) throw Error(d.error || 'Something went wrong');
+  return d;
+}
+function touch() { dirty = true; const s = $('#save'); s.disabled = false; s.textContent = 'Save changes'; }
+onbeforeunload = e => { if (dirty) e.preventDefault(); };
+
+// phone photos are big and Vercel accepts about 4 MB per upload, so shrink them in the browser first
+async function shrink(file) {
+  if (file.type == 'image/gif' || file.size < 900e3) return file;
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch (e) { return file; }
+  for (let max = 1800; max >= 500; max = Math.round(max * .75)) {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d');
+    const jpeg = file.type == 'image/jpeg';
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    const out = await new Promise(r => c.toBlob(r, jpeg ? 'image/jpeg' : 'image/webp', .85));
+    if (out && out.size < 3.8e6) return out;
+  }
+  return file;
+}
+function pick(multiple, done) {
+  const i = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple });
+  i.onchange = async () => {
+    for (const file of i.files) {
+      toast('Uploading ' + file.name + '...');
+      try { const d = await api('upload', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await shrink(file) }); done(d.url, file); touch(); }
+      catch (e) { toast(file.name + ': ' + e.message); return; }
+    }
+    render(); toast('Uploaded. Press "Save changes" to put it on your site.');
+  };
+  i.click();
+}
+function field(label, obj, key, long) {
+  const i = h(long ? 'textarea' : 'input', { value: obj[key] ?? '' });
+  i.oninput = () => { obj[key] = i.value; touch(); };
+  return h('label', { className: 'f' }, label, i);
+}
+function check(label, obj, key) {
+  const i = h('input', { type: 'checkbox', checked: !!obj[key] });
+  i.onchange = () => { obj[key] = i.checked; touch(); };
+  return h('label', { className: 'c' }, i, label);
+}
+function select(label, obj, key, options) {
+  const s = h('select', {}, ...options.map(([v, t]) => h('option', { value: v, textContent: t })));
+  s.value = obj[key];
+  s.onchange = () => { obj[key] = s.value; touch(); };
+  return h('label', { className: 'f' }, label, s);
+}
+function actions(list, i, what) {
+  const move = d => { [list[i], list[i + d]] = [list[i + d], list[i]]; touch(); render(); };
+  return h('div', { className: 'acts' },
+    h('button', { textContent: 'Move up', disabled: i == 0, onclick: () => move(-1) }),
+    h('button', { textContent: 'Move down', disabled: i == list.length - 1, onclick: () => move(1) }),
+    h('button', { textContent: 'Remove', className: 'danger', onclick: () => { if (confirm('Remove this ' + what + '?')) { list.splice(i, 1); touch(); render(); } } }));
+}
+function list(key, what, blank, body) {
+  return [h('div', { className: 'top' }, h('button', { className: 'main', textContent: 'Add ' + what, onclick: () => { C[key].push({ ...blank }); touch(); render(); } })),
+    h('div', { className: 'grid' }, ...C[key].map((x, i) => h('div', { className: 'item' }, ...body(x), actions(C[key], i, what))))];
+}
+function photo(obj, key) {
+  return [obj[key] ? h('img', { src: obj[key], alt: '' }) : null,
+    h('div', { className: 'acts' }, h('button', { textContent: obj[key] ? 'Change photo' : 'Choose photo', onclick: () => pick(false, u => obj[key] = u) }))];
+}
+
+const views = {
+  Photos: () => [
+    h('p', { className: 'hint', textContent: 'These are the designs on your Work page. "Show on home page" puts one under Fan favourites. Category names become the filter buttons.' }),
+    h('div', { className: 'top' }, h('button', { className: 'main', textContent: 'Add photos', onclick: () => pick(true, (u, f) => C.works.unshift({ img: u, title: f.name.replace(/\.[^.]+$/, ''), category: 'Posters', note: '', featured: false, hidden: false })) })),
+    h('div', { className: 'grid' }, ...C.works.map((w, i) => h('div', { className: 'item' }, ...photo(w, 'img'),
+      field('Title', w, 'title'), field('Category', w, 'category'), field('Small detail (views, client, year)', w, 'note'),
+      check('Show on home page', w, 'featured'), check('Hide from the site', w, 'hidden'), actions(C.works, i, 'photo'))))],
+  'Profile and text': () => {
+    const t = (l, k, long) => field(l, C.text, k, long);
+    return [h('div', { className: 'grid' },
+      h('div', { className: 'item' }, h('b', { textContent: 'Home photo (transparent PNG looks best)' }), ...photo(C.images, 'hero')),
+      h('div', { className: 'item' }, h('b', { textContent: 'About photo' }), ...photo(C.images, 'avatar')),
+      h('div', { className: 'item' }, h('b', { textContent: 'Name' }), t('Logo, script part', 'brandScript'), t('Logo, bold part', 'brandName'), t('Tagline at the top', 'tagline')),
+      h('div', { className: 'item' }, h('b', { textContent: 'Home page' }), t('Small script word', 'homeScript'), t('Big word', 'homeWord'), t('Introduction', 'lead', true), t('Orange moving line', 'marquee1', true), t('Teal moving line', 'marquee2', true)),
+      h('div', { className: 'item' }, h('b', { textContent: 'About page' }), t('Small script words', 'aboutScript'), t('Big word', 'aboutWord'), t('Paragraph 1', 'about1', true), t('Paragraph 2', 'about2', true), t('Paragraph 3', 'about3', true)),
+      h('div', { className: 'item' }, h('b', { textContent: 'Other headings' }), t('Work, small', 'workScript'), t('Work, big', 'workWord'), t('Skills, small', 'skillsScript'), t('Skills, big', 'skillsWord'), t('Contact, small', 'contactScript'), t('Contact, big', 'contactWord')))];
+  },
+  Skills: () => list('tools', 'skill', { short: 'New', color: 'ps', name: '', desc: '', word: '' }, x => [
+    field('Name', x, 'name'), field('Description', x, 'desc'), field('Icon letters', x, 'short'),
+    select('Icon color', x, 'color', [['ps', 'Blue'], ['ai', 'Orange'], ['fg', 'Purple'], ['ae', 'Lavender'], ['id', 'Pink']]), field('Script word on the right', x, 'word')]),
+  Services: () => list('services', 'service', { title: '', img: '' }, x => [...photo(x, 'img'), field('Service name', x, 'title')]),
+  Process: () => list('steps', 'step', { title: '', text: '' }, x => [field('Step name', x, 'title'), field('Description', x, 'text', true)]),
+  Stats: () => list('stats', 'number', { value: '', label: '' }, x => [field('Number (like 21.6k)', x, 'value'), field('What it means', x, 'label')]),
+  Contact: () => [h('p', { className: 'hint', textContent: 'Link examples:  https://instagram.com/yourname   mailto:you@gmail.com   tel:+919876543210   https://wa.me/919876543210' }),
+    ...list('contacts', 'contact', { label: '', value: '', url: '' }, x => [field('Label (Instagram, WhatsApp, Email...)', x, 'label'), field('Text to show', x, 'value'), field('Link', x, 'url')])],
+  Messages: () => {
+    const box = h('div', { className: 'grid' }, h('p', { className: 'hint', textContent: 'Loading...' }));
+    api('messages').then(ms => {
+      box.replaceChildren(...(ms.length ? ms.map(m => h('div', { className: 'item' },
+        h('b', { className: 'msg', textContent: m.name }), h('span', { className: 'msg', textContent: m.contact }),
+        h('small', { className: 'hint', textContent: new Date(m.date).toLocaleString() }), h('div', { className: 'msg', textContent: m.message }),
+        h('div', { className: 'acts' }, h('button', { className: 'danger', textContent: 'Delete', onclick: async () => {
+          if (!confirm('Delete this message?')) return;
+          try { await api('messages&id=' + encodeURIComponent(m.id), { method: 'DELETE' }); render(); } catch (e) { toast(e.message); } } })))) :
+        [h('p', { className: 'hint', textContent: 'No messages yet. When someone uses the form on your Contact page, it shows up here.' })]));
+    }, e => toast(e.message));
+    return [box];
+  },
+  Password: () => {
+    const a = h('input', { type: 'password', required: true }), b = h('input', { type: 'password', required: true, minLength: 8 });
+    const f = h('form', { className: 'narrow' }, h('label', { className: 'f' }, 'Current password', a), h('label', { className: 'f' }, 'New password (8 characters or more)', b),
+      h('div', {}, h('button', { className: 'main', textContent: 'Change password' })));
+    f.onsubmit = async e => { e.preventDefault();
+      try { await api('password', { method: 'POST', json: { current: a.value, next: b.value } }); f.reset(); toast('Password changed'); } catch (x) { toast(x.message); } };
+    return [f];
+  },
+};
+
+function render() {
+  const y = scrollY;
+  $('#tabs').replaceChildren(...Object.keys(views).map(n => h('button', { textContent: n, className: n == tab ? 'on' : '', onclick: () => { tab = n; render(); scrollTo(0, 0); } })));
+  $('#main').replaceChildren(...views[tab]());
+  scrollTo(0, y);
+}
+$('#save').onclick = async () => {
+  const s = $('#save'); s.disabled = true; s.textContent = 'Saving...';
+  try { await api('content', { method: 'PUT', json: C }); dirty = false; s.textContent = 'Saved'; toast('Saved. Refresh your site to see it.'); }
+  catch (e) { touch(); toast(e.message); }
+};
+$('#out').onclick = async () => {
+  if (dirty && !confirm('You have changes that are not saved. Log out anyway?')) return;
+  dirty = false; await api('logout', { method: 'POST' }); location.reload();
+};
+$('#login').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('login', { method: 'POST', json: { password: $('#pw').value } }); boot(); } catch (x) { toast(x.message); }
+};
+async function boot() {
+  let s;
+  try { s = await api('state'); } catch (e) { $('#gate').hidden = false; $('#gtitle').textContent = 'One more step'; $('#gtext').textContent = e.message; $('#pw').hidden = $('#gbtn').hidden = true; return; }
+  if (s.loggedIn) { C = await api('content'); $('#gate').hidden = true; $('#app').hidden = false; render(); return; }
+  $('#gate').hidden = false;
+}
+boot();
+</script>
+</html>
